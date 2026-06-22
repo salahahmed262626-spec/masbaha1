@@ -1,0 +1,42 @@
+export const CREATE_DHIKRS_TABLE = `
+CREATE TABLE IF NOT EXISTS dhikrs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  text TEXT NOT NULL,
+  total_count INTEGER DEFAULT 0,
+  target_count INTEGER,
+  daily_target INTEGER,
+  created_at TEXT DEFAULT (datetime('now'))
+);
+`;
+
+export const CREATE_DAILY_STATS_TABLE = `
+CREATE TABLE IF NOT EXISTS daily_stats (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  dhikr_id INTEGER NOT NULL,
+  date TEXT NOT NULL,
+  count INTEGER DEFAULT 0,
+  FOREIGN KEY (dhikr_id) REFERENCES dhikrs(id) ON DELETE CASCADE
+);
+`;
+
+export const CREATE_REMINDERS_TABLE = `
+CREATE TABLE IF NOT EXISTS reminders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  dhikr_id INTEGER,
+  hour INTEGER NOT NULL,
+  minute INTEGER NOT NULL,
+  is_active INTEGER DEFAULT 1,
+  FOREIGN KEY (dhikr_id) REFERENCES dhikrs(id) ON DELETE CASCADE
+);
+`;
+
+export const CREATE_INDEX_DAILY = `
+CREATE INDEX IF NOT EXISTS idx_daily_stats_date ON daily_stats(dhikr_id, date);
+`;
+
+export const ALL_SCHEMA = [
+  CREATE_DHIKRS_TABLE,
+  CREATE_DAILY_STATS_TABLE,
+  CREATE_REMINDERS_TABLE,
+  CREATE_INDEX_DAILY,
+];
